@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Myriad</title>
+  <link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<meta name="description" content="Track your time, goals and decisions. Your data stays on your device.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+</head>
+<body>
+
+<!-- ==================== TOP NAVIGATION BAR ==================== -->
+<header class="topbar">
+  <div class="brand-block">
+    <div id="header-sigil" class="sigil-badge" title="Your 1-of-1 Sovereign Sigil (Click to customize in Settings)"></div>
+    <div class="brand-meta">
+      <h1>Myriad</h1>
+      <div id="header-edition" class="edition-line">EDITION 1 OF 1 · MYR-0000-0000</div>
+    </div>
+  </div>
+
+  <nav class="nav-tabs" aria-label="Primary Navigation">
+    <button class="nav-tab active" data-tab="command">Today <span class="nav-kbd">1</span></button>
+    <button class="nav-tab" data-tab="atlas">My life <span class="nav-kbd">2</span></button>
+    <button class="nav-tab" data-tab="tax">Where time goes <span class="nav-kbd">3</span></button>
+    <button class="nav-tab" data-tab="map">Life map <span class="nav-kbd">4</span></button>
+    <button class="nav-tab" data-tab="focus">Focus <span class="nav-kbd">5</span></button>
+    <button class="nav-tab" data-tab="ledger">Journal <span class="nav-kbd">6</span></button>
+    <button class="nav-tab" data-tab="grow">Direction</button>
+    <button class="nav-tab" data-tab="review">Review</button>
+    <button class="nav-tab" data-tab="system">Settings <span class="nav-kbd">7</span></button>
+  </nav>
+
+  <div class="quick-triggers">
+    <button class="btn btn-crimson" id="btn-open-urge" title="Urge Breaker (Press U)"> <span class="hide-sm">Urge</span> <span class="nav-kbd">U</span></button>
+    <button class="btn btn-accent" id="btn-open-wall" title="Lock-Screen Wallpaper Studio (Press W)"> <span class="hide-sm">Wallpaper</span> <span class="nav-kbd">W</span></button>
+  </div>
+</header>
+
+<main class="main-wrap">
+
+  <!-- =========================================================================
+       TAB 1: COMMAND CENTER (1)
+       ========================================================================= -->
+  <section id="tab-command" class="tab-view active">
+    <div class="stack">
+      <!-- Complication Dial + Countdown -->
+      <div class="card">
+        <div class="hero-grid">
+          <div class="dial-box">
+            <canvas id="myriad-dial"></canvas>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <span class="card-title accent">Time you have left</span>
+              <span id="cmd-callsign-badge" class="mono dim" style="font-size:11px;">Me · TARGET 76Y</span>
+            </div>
+
+            <div class="cd-row">
+              <div class="cd-box"><div id="cd-y" class="cd-val accent">0</div><div class="cd-lbl">Years</div></div>
+              <div class="cd-box"><div id="cd-mo" class="cd-val accent">0</div><div class="cd-lbl">Months</div></div>
+              <div class="cd-box"><div id="cd-d" class="cd-val accent">0</div><div class="cd-lbl">Days</div></div>
+              <div class="cd-box"><div id="cd-h" class="cd-val">00</div><div class="cd-lbl">Hours</div></div>
+              <div class="cd-box"><div id="cd-m" class="cd-val">00</div><div class="cd-lbl">Mins</div></div>
+              <div class="cd-box"><div id="cd-s" class="cd-val cobalt">00</div><div class="cd-lbl">Secs</div></div>
+            </div>
+
+            <div class="grid-4" style="gap:10px;">
+              <div class="stat-box">
+                <div class="stat-label">Life Day #</div>
+                <div id="kpi-day-num" class="stat-value accent" style="font-size:17px;">Day #0</div>
+                <div class="stat-note">Days lived so far</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Exact Age (Live)</div>
+                <div id="kpi-exact-age" class="stat-value" style="font-size:16px;">0.000000000</div>
+                <div class="stat-note">9-decimal precision</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Waking Days Left</div>
+                <div id="kpi-waking-left" class="stat-value emerald" style="font-size:17px;">0</div>
+                <div class="stat-note">Excluding sleep</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Reclaimed Attention</div>
+                <div id="kpi-reclaimed" class="stat-value cobalt" style="font-size:17px;">0.0h</div>
+                <div class="stat-note">Focus + Urges resisted</div>
+              </div>
+            </div>
+
+            <!-- 5 Live Progress Bars -->
+            <div class="grid-5" style="margin-top:14px; gap:10px;">
+              <div class="stat-box" style="padding:10px 12px;">
+                <div style="display:flex; justify-content:space-between; font-size:10px;"><span class="dim">TODAY</span><strong id="pb-day-txt" class="mono">0%</strong></div>
+                <div class="prog-track"><div id="pb-day" class="prog-fill" style="background:var(--emerald);"></div></div>
+              </div>
+              <div class="stat-box" style="padding:10px 12px;">
+                <div style="display:flex; justify-content:space-between; font-size:10px;"><span class="dim">WEEK</span><strong id="pb-week-txt" class="mono">0%</strong></div>
+                <div class="prog-track"><div id="pb-week" class="prog-fill" style="background:var(--cobalt);"></div></div>
+              </div>
+              <div class="stat-box" style="padding:10px 12px;">
+                <div style="display:flex; justify-content:space-between; font-size:10px;"><span class="dim">MONTH</span><strong id="pb-month-txt" class="mono">0%</strong></div>
+                <div class="prog-track"><div id="pb-month" class="prog-fill" style="background:var(--violet);"></div></div>
+              </div>
+              <div class="stat-box" style="padding:10px 12px;">
+                <div style="display:flex; justify-content:space-between; font-size:10px;"><span class="dim">YEAR</span><strong id="pb-year-txt" class="mono">0%</strong></div>
+                <div class="prog-track"><div id="pb-year" class="prog-fill" style="background:#38BDF8;"></div></div>
+              </div>
+              <div class="stat-box" style="padding:10px 12px;">
+                <div style="display:flex; justify-content:space-between; font-size:10px;"><span class="dim">LIFE</span><strong id="pb-life-txt" class="mono accent">0%</strong></div>
+                <div class="prog-track"><div id="pb-life" class="prog-fill"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cosmic & Biological Telemetry -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Your life so far</span>
+          <span class="card-sub">Live estimates across your orbit on Earth</span>
+        </div>
+        <div class="grid-6">
+          <div class="stat-box">
+            <div class="stat-label">Solar Orbit Traveled</div>
+            <div id="bio-km" class="stat-value accent" style="font-size:15px;">0 km</div>
+            <div class="stat-note">29.78 km/s live</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Earth Rotations</div>
+            <div id="bio-rot" class="stat-value" style="font-size:16px;">0</div>
+            <div class="stat-note">Sunrises lived</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Heartbeats Taken</div>
+            <div id="bio-heart" class="stat-value crimson" style="font-size:16px;">0</div>
+            <div class="stat-note">~72 bpm avg</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Breaths Taken</div>
+            <div id="bio-breath" class="stat-value cobalt" style="font-size:16px;">0</div>
+            <div class="stat-note">~16 / min avg</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Weekends Left</div>
+            <div id="bio-weekends" class="stat-value emerald" style="font-size:16px;">0</div>
+            <div class="stat-note">Sat + Sun pairs</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Seasons / Moons Left</div>
+            <div id="bio-seasons" class="stat-value violet" style="font-size:15px;">0 / 0</div>
+            <div class="stat-note">Seasons · Full moons</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Circadian Arc + Life Cost Converter -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Today, wake to sleep</span>
+            <span id="circadian-phase" class="mono emerald" style="font-size:11px;">ACTIVE DAY</span>
+          </div>
+          <svg id="circadian-svg" viewBox="0 0 500 165" style="width:100%; height:auto; display:block;"></svg>
+          <div style="display:flex; justify-content:space-between; font-size:11px; margin-top:6px;" class="mono dim">
+            <span id="circ-wake-lbl">Wake 07:00</span>
+            <span class="accent">Solar Zenith</span>
+            <span id="circ-sleep-lbl">Sleep 23:00</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Life Cost Converter</span>
+            <div class="seg-group" id="cost-mode-group">
+              <button class="seg-btn active" data-cmode="hours">Time Spent</button>
+              <button class="seg-btn" data-cmode="money">Purchase Price</button>
+            </div>
+          </div>
+          <div id="cost-hours-inputs" class="grid-2" style="gap:10px; margin-bottom:12px;">
+            <div>
+              <label class="field-label" for="cost-hrs">Hours Spent</label>
+              <input id="cost-hrs" type="number" min="0.1" step="0.5" value="25" />
+            </div>
+            <div>
+              <label class="field-label" for="cost-hrs-lbl">Activity / Habit</label>
+              <input id="cost-hrs-lbl" type="text" value="Weekend binge / project" />
+            </div>
+          </div>
+          <div id="cost-money-inputs" class="grid-2" style="gap:10px; margin-bottom:12px; display:none;">
+            <div>
+              <label class="field-label" for="cost-price">Purchase Price ($ / ₹)</label>
+              <input id="cost-price" type="number" min="1" value="1200" />
+            </div>
+            <div>
+              <label class="field-label" for="cost-wage">Your Hourly Rate</label>
+              <input id="cost-wage" type="number" min="1" value="25" />
+            </div>
+          </div>
+          <div class="stat-box" style="border-color: var(--accent-border); background: var(--accent-soft);">
+            <div class="stat-label accent">What it costs you</div>
+            <div style="display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;">
+              <span id="cost-days-out" class="stat-value accent" style="font-size:24px;">1.04 days</span>
+              <span id="cost-pct-out" class="mono" style="font-size:13px;">0.0078% of remaining waking life</span>
+            </div>
+            <div id="cost-note-out" class="stat-note" style="color:var(--text-secondary);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAB 2: LIFE ATLAS — THE 1,000 THINGS (2) [NEW FLAGSHIP TAB]
+       ========================================================================= -->
+  <section id="tab-atlas" class="tab-view">
+    <div class="stack">
+      <!-- Module A: Remaining Life Experiences & Relationships -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="card-title accent">Remaining Life Experiences &amp; Relationships</span>
+            <div class="card-sub">Life is 1,000 things—not just screen time. Edit frequencies or add any recurring human moment.</div>
+          </div>
+          <button class="btn btn-solid-accent" id="btn-open-exp-modal">+ Add Custom Life Event</button>
+        </div>
+        <div id="exp-grid" class="grid-4"></div>
+      </div>
+
+      <!-- Module B: Full-Spectrum Daily Life Allocation -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="card-title">Full-Spectrum Daily Life Allocation (All Domains)</span>
+            <div class="card-sub">See how many lifetime years go to every pillar of your existence—not just scrolling.</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span id="fs-total-badge" class="mono emerald" style="font-size:12px;">24.0h / 24h</span>
+            <button class="btn btn-accent" id="btn-open-domain-modal">+ Custom Domain</button>
+          </div>
+        </div>
+        <div id="fs-domains-grid" class="grid-3"></div>
+        <div id="fs-bar" style="height:12px; border-radius:999px; overflow:hidden; display:flex; margin-top:16px; background:var(--bg-obsidian);"></div>
+      </div>
+
+      <!-- Module C: Life Chronicle (Curveballs, Milestones & Real Events Vault) -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="card-title">Life Chronicle — Curveballs, Milestones &amp; Real Events</span>
+            <div class="card-sub">Log real-life moments of any kind. Every entry auto-calculates your Life Day # and pins onto the Living Life Map.</div>
+          </div>
+          <span id="chronicle-count" class="mono dim" style="font-size:11px;">0 EVENTS LOGGED</span>
+        </div>
+
+        <div class="grid-4" style="gap:10px; margin-bottom:14px;">
+          <div>
+            <label class="field-label" for="chr-title">Event Title</label>
+            <input id="chr-title" type="text" placeholder="e.g., Late night drive with friends" />
+          </div>
+          <div>
+            <label class="field-label" for="chr-cat">Category</label>
+            <select id="chr-cat">
+              <option value="Breakthrough">Breakthrough</option>
+              <option value="Setback">Setback</option>
+              <option value="Core Memory">Core Memory</option>
+              <option value="Person Met">Person Met</option>
+              <option value="Lesson Learned">Lesson Learned</option>
+              <option value="Health Shift">Health Shift</option>
+              <option value="Financial Milestone">Financial Milestone</option>
+              <option value="Spontaneous Moment">Spontaneous Moment</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="chr-date">Date (Optional)</label>
+            <input id="chr-date" type="date" />
+          </div>
+          <div>
+            <label class="field-label" for="chr-impact">Impact (-5 to +5): <strong id="chr-impact-lbl" class="accent">+3</strong></label>
+            <input id="chr-impact" type="range" min="-5" max="5" step="1" value="3" style="margin-top:8px;" />
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+          <input id="chr-note" type="text" placeholder="What happened and why does it matter?" style="flex:1; min-width:220px;" />
+          <button class="btn btn-solid-accent" id="btn-add-chronicle">Log to Chronicle</button>
+        </div>
+
+        <div id="chronicle-list" class="grid-3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAB 3: TIME TAX & ATTENTION LEDGER (3)
+       ========================================================================= -->
+  <section id="tab-tax" class="tab-view">
+    <div class="stack">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Your 24 hours</span>
+            <span class="mono emerald" style="font-size:12px;">Auto-Balanced 24.0h</span>
+          </div>
+          <div class="stack" style="gap:14px;">
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                <span><span class="cobalt">●</span> Sleep</span><strong id="tx-lbl-sleep" class="mono cobalt">8.00h</strong>
+              </div>
+              <input id="tx-sl-sleep" type="range" min="4" max="12" step="0.25" />
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                <span><span class="crimson">●</span> Scrolling / Social</span><strong id="tx-lbl-scroll" class="mono crimson">2.75h</strong>
+              </div>
+              <input id="tx-sl-scroll" type="range" min="0" max="10" step="0.25" />
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                <span><span class="emerald">●</span> Work / Study</span><strong id="tx-lbl-work" class="mono emerald">5.00h</strong>
+              </div>
+              <input id="tx-sl-work" type="range" min="0" max="14" step="0.25" />
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                <span><span class="muted">●</span> Maintenance / Chores</span><strong id="tx-lbl-maint" class="mono muted">3.25h</strong>
+              </div>
+              <input id="tx-sl-maint" type="range" min="0" max="10" step="0.25" />
+            </div>
+            <div class="stat-box" style="display:flex; justify-content:space-between; align-items:center; border-color:var(--accent-border);">
+              <div>
+                <div class="stat-label accent">Intentional / Free Life</div>
+                <div class="stat-note">Remaining waking hours</div>
+              </div>
+              <div id="tx-lbl-free" class="stat-value accent">5.00h</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Lifetime Allocation &amp; Audit Receipt</span>
+            <button class="btn btn-crimson" id="btn-open-receipt"> Dual-Mode Receipt PNG</button>
+          </div>
+          <div style="display:grid; grid-template-columns: 180px 1fr; gap:18px; align-items:center;">
+            <div style="position:relative; width:180px; height:180px; margin:0 auto;">
+              <svg id="tx-donut" viewBox="0 0 200 200" style="width:100%; height:100%; transform:rotate(-90deg);"></svg>
+              <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                <span class="dim" style="font-size:10px; text-transform:uppercase;">Scroll Tax</span>
+                <strong id="tx-scroll-yrs" class="mono crimson" style="font-size:22px;">0.0y</strong>
+                <span id="tx-wake-pct" class="mono muted" style="font-size:10px;">0% waking</span>
+              </div>
+            </div>
+            <div id="tx-legend" class="stack" style="gap:9px;"></div>
+          </div>
+          <div id="tx-stacked" style="height:12px; border-radius:999px; overflow:hidden; display:flex; margin-top:16px; background:var(--bg-obsidian);"></div>
+        </div>
+      </div>
+
+      <!-- Compound Interest of Attention Simulator -->
+      <div class="card" style="border-color: rgba(52, 211, 153, 0.32);">
+        <div class="card-header">
+          <div>
+            <span class="card-title emerald">Compound Interest of Attention Simulator</span>
+            <div class="card-sub">Lower your daily scroll/distraction limit to see what you reclaim across your remaining life.</div>
+          </div>
+          <div style="min-width:240px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+              <span>Target Daily Limit</span><strong id="sim-cap-lbl" class="mono emerald">0.50h (30m)</strong>
+            </div>
+            <input id="sim-cap-sl" type="range" min="0" max="6" step="0.25" value="0.5" />
+          </div>
+        </div>
+        <div class="grid-6">
+          <div class="stat-box"><div class="stat-label emerald">Days Reclaimed</div><div id="sim-days" class="stat-value emerald">0</div><div class="stat-note">Full 24h days</div></div>
+          <div class="stat-box"><div class="stat-label emerald">Years Reclaimed</div><div id="sim-years" class="stat-value emerald">0.0y</div><div class="stat-note">Extra waking life</div></div>
+          <div class="stat-box"><div class="stat-label">1,000h Skills</div><div id="sim-skills" class="stat-value accent">0</div><div class="stat-note">Mastery crafts</div></div>
+          <div class="stat-box"><div class="stat-label">Books Read</div><div id="sim-books" class="stat-value cobalt">0</div><div class="stat-note">At 6h / book</div></div>
+          <div class="stat-box"><div class="stat-label">Projects Shipped</div><div id="sim-projects" class="stat-value">0</div><div class="stat-note">At 100h / project</div></div>
+          <div class="stat-box"><div class="stat-label">Workouts Done</div><div id="sim-workouts" class="stat-value">0</div><div class="stat-note">At 1h / session</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAB 4: LIVING LIFE MAP — MEMENTO MORI (4)
+       ========================================================================= -->
+  <section id="tab-map" class="tab-view">
+    <div class="stack">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="card-title">Living Life Map — Memento Mori</span>
+            <div class="card-sub">Hover to inspect exact date &amp; Life Day #. Click any cell to pin a Milestone. Chronicle events glow automatically.</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div class="seg-group" id="map-scale-group">
+              <button class="seg-btn active" data-scale="weeks">Weeks</button>
+              <button class="seg-btn" data-scale="months">Months</button>
+              <button class="seg-btn" data-scale="years">Years</button>
+              <button class="seg-btn" data-scale="365">Next 365d</button>
+            </div>
+            <div class="seg-group" id="map-overlay-group">
+              <button class="seg-btn active" data-overlay="standard">Standard</button>
+              <button class="seg-btn" data-overlay="tax">Time-Tax</button>
+              <button class="seg-btn" data-overlay="chapters">Chapters</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; padding:10px 14px;">
+          <span id="map-inspector" class="mono" style="font-size:12px;">Hover any cell to inspect telemetry...</span>
+          <div id="map-legend" style="display:flex; gap:12px; flex-wrap:wrap; font-size:11px;"></div>
+        </div>
+
+        <div class="mm-grid-wrap">
+          <div id="mm-grid" class="mm-grid scale-weeks"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Pinned Milestones &amp; Chronicle Markers</span>
+          <button class="btn btn-accent" id="btn-add-ms">+ Pin Milestone</button>
+        </div>
+        <div id="ms-list" class="grid-3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAB 5: FOCUS ARENA (5)
+       ========================================================================= -->
+  <section id="tab-focus" class="tab-view">
+    <div class="grid-2">
+      <div class="card" style="text-align:center;">
+        <div class="card-header">
+          <span class="card-title">Memento Mori Focus Arena</span>
+          <span id="focus-invest-lbl" class="mono emerald" style="font-size:11px;">INVESTING: 0 LIFE SECS</span>
+        </div>
+
+        <div class="seg-group" id="focus-presets" style="margin-bottom:16px;">
+          <button class="seg-btn active" data-mins="25">25m</button>
+          <button class="seg-btn" data-mins="50">50m</button>
+          <button class="seg-btn" data-mins="90">90m</button>
+          <button class="seg-btn" data-mins="custom">Custom</button>
+        </div>
+
+        <div id="focus-custom-wrap" style="display:none; max-width:140px; margin:0 auto 12px;">
+          <input id="focus-custom-mins" type="number" min="1" max="240" value="40" />
+        </div>
+
+        <div class="focus-ring">
+          <svg viewBox="0 0 220 220" style="width:100%; height:100%; transform:rotate(-90deg);">
+            <circle cx="110" cy="110" r="96" fill="none" stroke="rgba(23,32,58,0.06)" stroke-width="10" />
+            <circle id="focus-ring-fg" cx="110" cy="110" r="96" fill="none" stroke="var(--emerald)" stroke-width="10" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0" />
+          </svg>
+          <div class="focus-readout">
+            <div id="focus-clock" class="focus-clock emerald">25:00</div>
+            <div id="focus-status" class="dim" style="font-size:10px; margin-top:6px; text-transform:uppercase; letter-spacing:0.12em;">Standby</div>
+          </div>
+        </div>
+
+        <div style="max-width:340px; margin:16px auto 14px;">
+          <input id="focus-intention" type="text" placeholder="Session intention (what are you creating?)" />
+        </div>
+
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-solid-emerald" id="btn-focus-start" style="min-width:116px;">Start</button>
+          <button class="btn" id="btn-focus-reset">Reset</button>
+          <button class="btn btn-accent" id="btn-focus-log">Log Session</button>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Pure Web Audio Sound Engine</span>
+            <button class="btn" id="btn-audio-mute" style="padding:4px 10px; font-size:11px;"> Master Active</button>
+          </div>
+          <div class="stack" style="gap:12px;">
+            <div class="stat-box" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <button class="btn sound-toggle" data-sound="brown" style="min-width:140px;"> Brown Noise</button>
+              <input class="sound-vol" data-sound="brown" type="range" min="0" max="100" value="40" />
+            </div>
+            <div class="stat-box" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <button class="btn sound-toggle" data-sound="tick" style="min-width:140px;">⏱ 1Hz Watch Tick</button>
+              <input class="sound-vol" data-sound="tick" type="range" min="0" max="100" value="45" />
+            </div>
+            <div class="stat-box" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <button class="btn sound-toggle" data-sound="binaural" style="min-width:140px;">∿ 40Hz Binaural</button>
+              <input class="sound-vol" data-sound="binaural" type="range" min="0" max="100" value="30" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="flex:1;">
+          <div class="card-header">
+            <span class="card-title">Completed Focus Sessions</span>
+            <span id="focus-total-lbl" class="mono emerald" style="font-size:12px;">0.0h total</span>
+          </div>
+          <div id="focus-log-list" class="stack" style="gap:8px; max-height:210px; overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAB 6: DAILY LEDGER (6)
+       ========================================================================= -->
+  <section id="tab-ledger" class="tab-view">
+    <div class="stack">
+      <div class="grid-4">
+        <div class="stat-box"><div class="stat-label">Intentional Streak</div><div id="led-streak" class="stat-value emerald">0 days</div><div class="stat-note">Score ≥ 7/10</div></div>
+        <div class="stat-box"><div class="stat-label">Total Check-Ins</div><div id="led-count" class="stat-value accent">0</div><div class="stat-note">Days recorded</div></div>
+        <div class="stat-box"><div class="stat-label">Avg Score (30d)</div><div id="led-avg-score" class="stat-value cobalt">0.0</div><div class="stat-note">Out of 10</div></div>
+        <div class="stat-box"><div class="stat-label">Avg Scroll (30d)</div><div id="led-avg-scroll" class="stat-value crimson">0.0h</div><div class="stat-note">Logged daily avg</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Daily Check-In</span>
+            <span id="led-today-lbl" class="mono dim" style="font-size:11px;"></span>
+          </div>
+          <div class="stack" style="gap:13px;">
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                <span>Intentionality Score</span><strong id="led-score-lbl" class="mono emerald">8 / 10</strong>
+              </div>
+              <input id="led-score" type="range" min="1" max="10" step="1" value="8" />
+            </div>
+            <div class="grid-2" style="gap:10px;">
+              <div><label class="field-label" for="led-sleep">Sleep (hrs)</label><input id="led-sleep" type="number" step="0.25" min="0" max="24" value="8" /></div>
+              <div><label class="field-label" for="led-scroll">Scroll (hrs)</label><input id="led-scroll" type="number" step="0.25" min="0" max="24" value="1.5" /></div>
+            </div>
+            <div>
+              <label class="field-label">Life Event Tags (Select all that happened today)</label>
+              <div id="led-tags-wrap" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+            </div>
+            <div>
+              <label class="field-label" for="led-note">One-line Daily Highlight</label>
+              <input id="led-note" type="text" maxlength="160" placeholder="What made today memorable?" />
+            </div>
+            <button class="btn btn-solid-accent" id="btn-save-ledger" style="width:100%; padding:11px;">Commit Today's Check-In</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">30-Day Dual Trend: Intentionality vs Scroll</span>
+            <div style="display:flex; gap:12px; font-size:11px;">
+              <span class="emerald">● Score (1–10)</span>
+              <span class="crimson">● Scroll (hrs)</span>
+            </div>
+          </div>
+          <svg id="led-trend-svg" viewBox="0 0 500 185" style="width:100%; height:auto; display:block;"></svg>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">90-Day Intentionality Heatmap</span>
+            <span class="card-sub">GitHub-style density · Hover for details</span>
+          </div>
+          <div id="led-heatmap" class="heatmap-90"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recent Ledger History</span>
+          </div>
+          <div id="led-history" class="stack" style="gap:8px; max-height:210px; overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       TAB 7: SOVEREIGN SYSTEM & REMINDERS (7)
+       ========================================================================= -->
+  <section id="tab-system" class="tab-view">
+    <div class="grid-2">
+      <!-- Your profile -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="card-title accent">Your profile</span>
+            <div class="card-sub">Your name and motto.</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:18px; margin-bottom:16px; flex-wrap:wrap;">
+          <div id="studio-sigil-preview" style="width:84px; height:84px; border-radius:16px; background:var(--bg-obsidian); border:1px solid var(--accent-border); display:flex; align-items:center; justify-content:center; box-shadow:0 0 24px var(--accent-glow);"></div>
+          <div>
+            <div class="stat-label accent">Sovereign Edition Serial</div>
+            <div id="studio-hash" class="mono" style="font-size:20px; font-weight:800;">MYR-0000-0000</div>
+            <div class="stat-note">Cryptographically unique to your calibration</div>
+          </div>
+        </div>
+
+        <div class="stack" style="gap:12px;">
+          <div><label class="field-label" for="sys-callsign">Your name</label><input id="sys-callsign" type="text" maxlength="28" /></div>
+          <div><label class="field-label" for="sys-seed">Private Genesis Seed Phrase (Changes your 1-of-1 Sigil)</label><input id="sys-seed" type="text" maxlength="64" placeholder="Enter any secret word or phrase..." /></div>
+          <div><label class="field-label" for="sys-motto">Personal Motto</label><input id="sys-motto" type="text" maxlength="90" /></div>
+          <div>
+            <label class="field-label">Accent colour</label>
+            <div class="grid-2" style="gap:8px;" id="theme-grid">
+              <button class="theme-swatch" data-theme="gold"><span class="swatch-dot" style="background:#E5B869;"></span>Obsidian Gold</button>
+              <button class="theme-swatch" data-theme="cobalt"><span class="swatch-dot" style="background:#4F8CFF;"></span>Cobalt Telemetry</button>
+              <button class="theme-swatch" data-theme="crimson"><span class="swatch-dot" style="background:#FF5C5C;"></span>Crimson Ember</button>
+              <button class="theme-swatch" data-theme="emerald"><span class="swatch-dot" style="background:#34D399;"></span>Emerald Matrix</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <!-- Core Parameters -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Core Mortality Parameters</span></div>
+          <div class="grid-2" style="gap:12px;">
+            <div><label class="field-label" for="sys-birth">Birth Date</label><input id="sys-birth" type="date" /></div>
+            <div><label class="field-label" for="sys-lifespan">Target Lifespan (Years)</label><input id="sys-lifespan" type="number" min="50" max="120" /></div>
+            <div><label class="field-label" for="sys-wake">Wake Hour (0–23)</label><input id="sys-wake" type="number" min="0" max="23" /></div>
+            <div><label class="field-label" for="sys-sleep-hr">Sleep Hour (0–23)</label><input id="sys-sleep-hr" type="number" min="0" max="23" /></div>
+          </div>
+        </div>
+
+        <!-- Daily Reminders -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Daily Reminder Protocols</span>
+            <span id="sys-notif-badge" class="mono dim" style="font-size:10px;">CHECKING</span>
+          </div>
+          <div class="stack" style="gap:12px;">
+            <div class="stat-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <div style="font-weight:700; font-size:12px;">Browser Notification</div>
+                <div class="stat-note">Fires daily at your chosen time</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <input id="sys-notif-time" type="time" style="width:115px;" />
+                <button class="btn" id="btn-test-notif">Test</button>
+              </div>
+            </div>
+            <div class="stat-box" style="border-color:var(--accent-border); background:var(--accent-soft);">
+              <div style="font-weight:700; font-size:12px;" class="accent">Native Calendar Reminder (.ics)</div>
+              <div class="stat-note" style="margin-bottom:10px; color:var(--text-secondary);">Downloads an RFC-5545 recurring daily alarm for Apple Calendar, Google Calendar &amp; Android—works even when browser is closed.</div>
+              <button class="btn btn-solid-accent" id="btn-download-ics"> Download Daily .ics Reminder</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Portability -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Data Vault</span></div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn" id="btn-export-json">Export JSON Backup</button>
+            <label class="btn" style="cursor:pointer;">Import JSON<input id="in-import-json" type="file" accept=".json" style="display:none;" /></label>
+            <button class="btn btn-crimson" id="btn-reset-open">Reset to Defaults</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="tab-review" class="tab-view">
+    <div class="stack">
+      <div class="card">
+        <h2>What your journal says</h2>
+        <p class="muted">Average day score out of 10. These are patterns, not proof of cause.</p>
+        <div id="rv-stats"></div>
+        <button class="btn" id="rv-copy">Copy my week for Claude</button>
+      </div>
+      <div class="card">
+        <h2 id="rv-question"></h2>
+        <textarea id="rv-answer" rows="4" aria-label="Your answer"></textarea>
+        <button class="btn btn-solid-accent" id="rv-save">Save answer</button>
+        <div id="rv-old"></div>
+      </div>
+    </div>
+  </section>
+  <section id="tab-grow" class="tab-view">
+    <div class="stack">
+      <div class="card">
+        <div class="seg-group" id="gr-menu"></div>
+        <h2 id="gr-title" style="margin-top:16px;"></h2>
+        <p class="muted" id="gr-help"></p>
+        <div id="gr-form"></div>
+        <button class="btn btn-solid-accent" id="gr-add">Save</button>
+      </div>
+      <div class="card"><p id="gr-score"></p><div id="gr-list"></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- ==================== POWER MODAL: URGE BREAKER (U) ==================== -->
+<div id="modal-urge" class="modal-backdrop">
+  <div class="modal-card" style="text-align:center; max-width:480px;">
+    <div class="mono accent" style="font-size:11px; letter-spacing:0.16em; text-transform:uppercase;">Anti-Impulse Protocol</div>
+    <h2 style="font-size:22px; font-weight:800; margin-top:6px;">Is This Worth Trading Life-Minutes For?</h2>
+    <p id="urge-prompt" class="muted" style="font-size:13px; margin-top:6px;"></p>
+
+    <canvas id="urge-canvas" width="260" height="260" style="width:210px; height:210px; margin:16px auto; display:block;"></canvas>
+
+    <div class="stat-box" style="margin-bottom:16px;">
+      <div class="stat-label">Remaining Days</div>
+      <div id="urge-days-left" class="stat-value accent">0</div>
+    </div>
+
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-solid-emerald" id="btn-urge-resist" style="padding:10px 18px;"> Resist &amp; Reclaim +15m</button>
+      <button class="btn" id="btn-urge-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== POWER MODAL: WALLPAPER STUDIO (W) ==================== -->
+<div id="modal-wall" class="modal-backdrop">
+  <div class="modal-card wide">
+    <div class="card-header">
+      <div>
+        <span class="card-title accent">Lock-Screen Wallpaper Studio (1080×2400)</span>
+        <div class="card-sub">Includes your Days Left, Life % Bar, Motto, Callsign &amp; 1-of-1 Sovereign Sigil.</div>
+      </div>
+      <button class="btn" id="btn-wall-close">✕ Close</button>
+    </div>
+    <div style="display:grid; grid-template-columns: 230px 1fr; gap:22px; align-items:start;">
+      <div style="background:#000; border:2px solid var(--border-strong); border-radius:24px; padding:7px; width:230px; margin:0 auto;">
+        <canvas id="wall-canvas" width="1080" height="2400" style="width:100%; height:auto; border-radius:18px; display:block;"></canvas>
+      </div>
+      <div class="stack" style="gap:14px;">
+        <div class="stack" style="gap:8px;">
+          <button class="btn btn-accent wall-style-btn" data-wstyle="minimal" style="justify-content:flex-start; padding:11px;">1. Obsidian Minimal — Clean telemetry + Sigil + Life % bar</button>
+          <button class="btn wall-style-btn" data-wstyle="grid" style="justify-content:flex-start; padding:11px;">2. Memento Grid — Full life-weeks matrix below lock clock</button>
+          <button class="btn wall-style-btn" data-wstyle="dial" style="justify-content:flex-start; padding:11px;">3. Horological Telemetry — Complication ring + Sigil crest</button>
+        </div>
+        <button class="btn btn-solid-accent" id="btn-wall-dl" style="width:100%; padding:12px;">⬇ Download 1080×2400 Wallpaper PNG</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: DUAL-MODE THERMAL RECEIPT ==================== -->
+<div id="modal-receipt" class="modal-backdrop">
+  <div class="modal-card" style="max-width:450px; text-align:center;">
+    <div class="card-header">
+      <span class="card-title">Brutalist Thermal Receipt</span>
+      <button class="btn" id="btn-receipt-close">✕</button>
+    </div>
+    <div class="seg-group" id="receipt-mode-group" style="margin-bottom:14px;">
+      <button class="seg-btn active" data-rmode="scroll">Doomscroll Tax</button>
+      <button class="seg-btn" data-rmode="audit">Complete MYRIAD Audit</button>
+    </div>
+    <canvas id="receipt-canvas" width="620" height="920" style="width:100%; max-width:340px; height:auto; border-radius:8px; margin:0 auto 14px; display:block;"></canvas>
+    <button class="btn btn-solid-accent" id="btn-receipt-dl" style="width:100%; padding:11px;">⬇ Download Receipt PNG</button>
+  </div>
+</div>
+
+<!-- ==================== MODAL: ADD CUSTOM LIFE EXPERIENCE ==================== -->
+<div id="modal-exp" class="modal-backdrop">
+  <div class="modal-card" style="max-width:420px;">
+    <div class="card-header"><span class="card-title accent">Add Custom Life Event</span><button class="btn" id="btn-exp-close">✕</button></div>
+    <div class="stack" style="gap:11px;">
+      <div class="grid-2" style="gap:10px;">
+        <div><label class="field-label" for="exp-name">Event Name</label><input id="exp-name" type="text" placeholder="e.g., Road trips" /></div>
+        <div><label class="field-label" for="exp-icon">Emoji / Icon</label><input id="exp-icon" type="text" value="" maxlength="4" /></div>
+      </div>
+      <div class="grid-2" style="gap:10px;">
+        <div><label class="field-label" for="exp-freq">Frequency</label><input id="exp-freq" type="number" min="0.1" step="0.5" value="4" /></div>
+        <div>
+          <label class="field-label" for="exp-unit">Per Period</label>
+          <select id="exp-unit">
+            <option value="day">Per Day</option>
+            <option value="week">Per Week</option>
+            <option value="month">Per Month</option>
+            <option value="year" selected>Per Year</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="exp-cat">Category</label>
+        <select id="exp-cat">
+          <option value="Relationships">Relationships</option>
+          <option value="Growth">Growth</option>
+          <option value="Health">Health</option>
+          <option value="Adventure">Adventure</option>
+          <option value="Joy">Joy</option>
+        </select>
+      </div>
+      <button class="btn btn-solid-accent" id="btn-exp-save" style="width:100%; padding:10px;">Add to Life Atlas</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: ADD CUSTOM LIFE DOMAIN ==================== -->
+<div id="modal-domain" class="modal-backdrop">
+  <div class="modal-card" style="max-width:380px;">
+    <div class="card-header"><span class="card-title accent">Add Life Domain</span><button class="btn" id="btn-dom-close">✕</button></div>
+    <div class="stack" style="gap:11px;">
+      <div><label class="field-label" for="dom-name">Domain Name</label><input id="dom-name" type="text" placeholder="e.g., Music Practice, Side Business" /></div>
+      <div class="grid-2" style="gap:10px;">
+        <div><label class="field-label" for="dom-hrs">Hours / Day</label><input id="dom-hrs" type="number" min="0.25" max="12" step="0.25" value="1" /></div>
+        <div><label class="field-label" for="dom-color">Color</label><input id="dom-color" type="color" value="#A78BFA" style="height:36px; padding:2px;" /></div>
+      </div>
+      <button class="btn btn-solid-accent" id="btn-dom-save" style="width:100%; padding:10px;">Add Domain</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: PIN MILESTONE ==================== -->
+<div id="modal-ms" class="modal-backdrop">
+  <div class="modal-card" style="max-width:400px;">
+    <div class="card-header"><span class="card-title accent">Pin Life Milestone</span><button class="btn" id="btn-ms-close">✕</button></div>
+    <div class="stack" style="gap:11px;">
+      <div><label class="field-label" for="ms-title">Title</label><input id="ms-title" type="text" placeholder="e.g., Turn 30, Ship Flagship Project" /></div>
+      <div><label class="field-label" for="ms-date">Date</label><input id="ms-date" type="date" /></div>
+      <button class="btn btn-solid-accent" id="btn-ms-save" style="width:100%; padding:10px;">Pin to Life Map</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: RESET CONFIRM ==================== -->
+<div id="modal-reset" class="modal-backdrop">
+  <div class="modal-card" style="max-width:380px;">
+    <h3 style="font-size:16px; margin-bottom:8px;">Reset MYRIAD to Defaults?</h3>
+    <p class="muted" style="font-size:13px; margin-bottom:16px;">All local logs, chronicle events, custom experiences, and settings will be reset.</p>
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button class="btn" id="btn-reset-cancel">Cancel</button>
+      <button class="btn btn-crimson" id="btn-reset-confirm">Yes, Reset</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<div id="welcome" class="modal-backdrop">
+  <div class="modal-card">
+    <h2>Welcome to Myriad</h2>
+    <p class="muted">See where your time goes and whether your days match your goals. Everything stays on this device. <a href="privacy.html">Privacy</a></p>
+    <label class="field-label" for="welcome-birth">Your date of birth</label>
+    <input type="date" id="welcome-birth">
+    <button class="btn btn-solid-accent" id="welcome-start" style="margin-top:16px">Start</button>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
